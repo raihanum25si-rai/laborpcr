@@ -97,7 +97,7 @@
             <div class="col-md-4">
                 <div class="card lab-card h-100">
                     <div class="position-relative">
-                        <img src="{{ $lab['gambar'] }}" alt="{{ $lab['nama'] }}">
+                        <img src="{{ $lab['gambar'] ?? 'https://placehold.co' }}" alt="{{ $lab['nama'] ?? 'Laboratorium' }}">
                         <span class="badge position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill {{ $lab['status'] === 'Tersedia' ? 'bg-success' : 'bg-secondary' }}">
                             {{ $lab['status'] }}
                         </span>
