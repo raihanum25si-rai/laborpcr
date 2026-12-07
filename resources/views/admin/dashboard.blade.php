@@ -180,7 +180,7 @@
                             @if($role === 'admin')
                                 <td class="text-end">
                                     @if($item['status'] === 'Menunggu')
-                                        <form action="{{ route('admin.reservasi.status', $idx) }}" method="POST" class="d-inline">
+                                        <form action="{{ route('admin.reservasi.status', $item['id']) }}" method="POST" class="d-inline">
                                             @csrf
                                             <input type="hidden" name="status" value="Disetujui">
                                             <button type="submit" class="btn btn-success btn-sm rounded-2" title="Setujui">
