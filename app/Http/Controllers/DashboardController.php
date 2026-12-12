@@ -1,9 +1,8 @@
 <?php
-
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\Reservasi;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -14,88 +13,79 @@ class DashboardController extends Controller
     {
         return [
             [
-                'nama' => 'Lab Komputer',
-                'kode' => 'LAB-301',
+                'nama'      => 'Lab Komputer',
+                'kode'      => 'LAB-301',
                 'kapasitas' => '40 PC',
-                'status' => 'Tersedia',
+                'status'    => 'Tersedia',
                 'fasilitas' => 'Core i7, RAM 16GB, Proyektor',
             ],
             [
-                'nama' => 'Lab Jaringan',
-                'kode' => 'LAB-302',
+                'nama'      => 'Lab Jaringan',
+                'kode'      => 'LAB-302',
                 'kapasitas' => '32 PC',
-                'status' => 'Digunakan',
+                'status'    => 'Digunakan',
                 'fasilitas' => 'Cisco Router, Mikrotik, Rack Server',
             ],
             [
-                'nama' => 'Lab Multimedia',
-                'kode' => 'LAB-305',
+                'nama'      => 'Lab Multimedia',
+                'kode'      => 'LAB-305',
                 'kapasitas' => '30 PC',
-                'status' => 'Tersedia',
+                'status'    => 'Tersedia',
                 'fasilitas' => 'iMac, Adobe Creative Cloud, Studio Audio',
             ],
         ];
     }
 
-    public function index()
-    {
-        $user = Auth::user();
-        $role = $user->role ?? 'user';
 
-        $laboratorium = session(
-            'laboratorium',
-            $this->getDefaultLabs()
-        );
+public function index()
+{
+    $user = Auth::user();
+    $role = $user->role ?? 'user';
 
-        // Ambil reservasi dari database MySQL
-        $query = Reservasi::with('user')->latest();
+    $laboratorium = session(
+        'laboratorium',
+        $this->getDefaultLabs()
+    );
 
-        // User hanya melihat reservasi miliknya
-        if ($role !== 'admin') {
-            $query->where('user_id', $user->id);
-        }
+    // Mengambil data reservasi dari database
+    $query = Reservasi::with('user')->latest();
 
-        $reservasi = $query->get()->map(function ($item) {
-            return [
-                'id' => $item->id,
-                'pemohon' => $item->user->name ?? '-',
-                'lab' => $item->lab,
-                'tanggal' => $item->tanggal,
-                'jam' => substr($item->jam_mulai, 0, 5)
-                    . ' - ' .
-                    substr($item->jam_selesai, 0, 5),
-                'keperluan' => $item->keperluan,
-                'status' => $item->status,
-            ];
-        })->toArray();
-
-        return view('admin.dashboard', compact(
-            'user',
-            'role',
-            'laboratorium',
-            'reservasi'
-        ));
+    // User hanya melihat reservasi miliknya
+    if ($role !== 'admin') {
+        $query->where('user_id', $user->id);
     }
+
+    // Ambil data sebagai object, jangan diubah menjadi array
+    $reservasi = $query->get();
+
+    return view('admin.dashboard', compact(
+        'user',
+        'role',
+        'laboratorium',
+        'reservasi'
+    ));
+}
+
 
     // User: Mengajukan reservasi
     public function storeReservasi(Request $request)
     {
         $request->validate([
-            'lab_nama' => 'required|string',
-            'tanggal' => 'required|date|after_or_equal:today',
-            'jam_mulai' => 'required|date_format:H:i',
-            'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',
-            'keperluan' => 'required|string|max:255',
+            'lab_nama'    => 'required|string',
+            'tanggal'     => 'required|date',
+            'jam_mulai'   => 'required',
+            'jam_selesai' => 'required',
+            'keperluan'   => 'required|string|max:255',
         ]);
 
         Reservasi::create([
-            'user_id' => Auth::id(),
-            'lab' => $request->lab_nama,
-            'tanggal' => $request->tanggal,
-            'jam_mulai' => $request->jam_mulai,
+            'user_id'     => Auth::id(),
+            'lab'         => $request->lab_nama,
+            'tanggal'     => $request->tanggal,
+            'jam_mulai'   => $request->jam_mulai,
             'jam_selesai' => $request->jam_selesai,
-            'keperluan' => $request->keperluan,
-            'status' => 'Menunggu',
+            'keperluan'   => $request->keperluan,
+            'status'      => 'Menunggu',
         ]);
 
         return redirect()->route('dashboard')
@@ -103,9 +93,9 @@ class DashboardController extends Controller
     }
 
     // Admin: Menyetujui atau menolak reservasi
-    public function updateStatusReservasi(Request $request, int $id)
+    public function updateStatusReservasi(Request $request, int $index)
     {
-        if ((Auth::user()->role ?? 'user') !== 'admin') {
+        if (Auth::user()->role !== 'admin') {
             abort(403);
         }
 
@@ -113,7 +103,7 @@ class DashboardController extends Controller
             'status' => 'required|in:Disetujui,Ditolak',
         ]);
 
-        $reservasi = Reservasi::findOrFail($id);
+        $reservasi = Reservasi::findOrFail($index);
 
         $reservasi->update([
             'status' => $request->status,
@@ -137,7 +127,7 @@ class DashboardController extends Controller
 
         if (isset($laboratorium[$index])) {
             $laboratorium[$index]['status'] =
-                $laboratorium[$index]['status'] === 'Tersedia'
+            $laboratorium[$index]['status'] === 'Tersedia'
                 ? 'Digunakan'
                 : 'Tersedia';
 
@@ -168,16 +158,16 @@ class DashboardController extends Controller
         }
 
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'role' => 'required|in:admin,user',
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users,email',
+            'role'     => 'required|in:admin,user',
             'password' => 'required|min:6',
         ]);
 
         User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'role' => $request->role,
+            'name'     => $request->name,
+            'email'    => $request->email,
+            'role'     => $request->role,
             'password' => Hash::make($request->password),
         ]);
 
