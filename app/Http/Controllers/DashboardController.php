@@ -36,47 +36,82 @@ class DashboardController extends Controller
         ];
     }
 
+    public function index(Request $request)
+    {
+        $user = Auth::user();
+        $role = $user->role ?? 'user';
 
-public function index()
-{
-    $user = Auth::user();
-    $role = $user->role ?? 'user';
+        $laboratorium = session(
+            'laboratorium',
+            $this->getDefaultLabs()
+        );
 
-    $laboratorium = session(
-        'laboratorium',
-        $this->getDefaultLabs()
-    );
+        // Mengambil data reservasi
+        $query = Reservasi::with('user')->latest();
 
-    // Mengambil data reservasi dari database
-    $query = Reservasi::with('user')->latest();
+        // User hanya melihat reservasi miliknya
+        if ($role !== 'admin') {
+            $query->where('user_id', $user->id);
+        }
 
-    // User hanya melihat reservasi miliknya
-    if ($role !== 'admin') {
-        $query->where('user_id', $user->id);
+        // Search berdasarkan nama, lab, dan keperluan
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('lab', 'like', "%$search%")
+                    ->orWhere('keperluan', 'like', "%$search%")
+                    ->orWhereHas('user', function ($u) use ($search) {
+                        $u->where('name', 'like', "%$search%");
+                    });
+            });
+        }
+
+        // Filter berdasarkan status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Menghitung seluruh data
+        $totalReservasi = (clone $query)->count();
+
+        // Menampilkan 10 data setiap halaman
+        $reservasi = $query->paginate(10)->withQueryString();
+
+        return view('admin.dashboard', compact(
+            'user',
+            'role',
+            'laboratorium',
+            'reservasi',
+            'totalReservasi'
+        ));
     }
-
-    // Ambil data sebagai object, jangan diubah menjadi array
-    $reservasi = $query->get();
-
-    return view('admin.dashboard', compact(
-        'user',
-        'role',
-        'laboratorium',
-        'reservasi'
-    ));
-}
-
 
     // User: Mengajukan reservasi
     public function storeReservasi(Request $request)
     {
         $request->validate([
-            'lab_nama'    => 'required|string',
-            'tanggal'     => 'required|date',
-            'jam_mulai'   => 'required',
-            'jam_selesai' => 'required',
+            'lab_nama'    => 'required|in:Lab Komputer,Lab Jaringan,Lab Multimedia',
+            'tanggal'     => 'required|date|after_or_equal:today',
+            'jam_mulai'   => 'required|date_format:H:i',
+            'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',
             'keperluan'   => 'required|string|max:255',
         ]);
+
+        $bentrok = Reservasi::where('lab', $request->lab_nama)
+            ->where('tanggal', $request->tanggal)
+            ->where('status', 'Disetujui')
+            ->where('jam_mulai', '<', $request->jam_selesai)
+            ->where('jam_selesai', '>', $request->jam_mulai)
+            ->exists();
+
+        if ($bentrok) {
+            return back()
+                ->withErrors([
+                    'jam_mulai' => 'Jadwal laboratorium sudah digunakan pada waktu tersebut.',
+                ])
+                ->withInput();
+        }
 
         Reservasi::create([
             'user_id'     => Auth::id(),

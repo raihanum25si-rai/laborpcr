@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-labelledby="title">
+  <title id="title">Ilustrasi ruang laboratorium komputer</title>
+  <defs>
+    <linearGradient id="wall" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#e9f6fb"/>
+      <stop offset="1" stop-color="#d4e8f2"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="300" fill="url(#wall)"/>
+  <circle cx="510" cy="60" r="28" fill="#c2e4e9"/>
+  <rect x="48" y="36" width="165" height="100" rx="10" fill="#fff"/>
+  <rect x="58" y="46" width="68" height="80" rx="4" fill="#a9d9e5"/>
+  <rect x="135" y="46" width="68" height="80" rx="4" fill="#a9d9e5"/>
+  <path d="M58 84h68m9 0h68" stroke="#e9f6fb" stroke-width="5"/>
+  <rect x="36" y="170" width="528" height="17" rx="8" fill="#173b5d"/>
+  <path d="M76 187h13v78H76zm435 0h13v78h-13z" fill="#557895"/>
+  <rect x="99" y="105" width="120" height="65" rx="8" fill="#fff" stroke="#557895" stroke-width="5"/>
+  <rect x="109" y="115" width="100" height="43" rx="4" fill="#68c3c0"/>
+  <path d="M147 170v13m25-13v13m-40 0h55" stroke="#557895" stroke-width="5" stroke-linecap="round"/>
+  <rect x="262" y="91" width="56" height="79" rx="8" fill="#f0b44c"/>
+  <rect x="271" y="101" width="38" height="31" rx="4" fill="#fff3d6"/>
+  <path d="M276 148h28m-28 10h18" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M380 101h57l17 69h-91z" fill="#fff" stroke="#557895" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M399 101V61h18v40m-26 0V76h34" fill="none" stroke="#557895" stroke-width="5" stroke-linecap="round"/>
+  <path d="M380 145h57" stroke="#68c3c0" stroke-width="11" stroke-linecap="round"/>
+  <path d="M381 170l-10 95m83-95 10 95m-106 0h27m63 0h27" stroke="#557895" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="330" cy="54" r="6" fill="#f0b44c"/>
+  <circle cx="354" cy="42" r="4" fill="#68c3c0"/>
+</svg>

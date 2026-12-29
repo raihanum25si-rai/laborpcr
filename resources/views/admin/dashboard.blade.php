@@ -106,7 +106,7 @@
                 <div class="card lab-card h-100">
 
                     <div class="position-relative">
-                        <img src="{{ $lab['gambar'] ?? 'https://placehold.co/600x300?text=Laboratorium' }}"
+                        <img src="{{ $lab['gambar'] ?? asset('images/laboratorium.svg') }}"
                             alt="{{ $lab['nama'] ?? 'Laboratorium' }}">
 
                         <span
