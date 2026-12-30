@@ -128,9 +128,10 @@ class DashboardController extends Controller
     }
 
     // Admin: Menyetujui atau menolak reservasi
+
     public function updateStatusReservasi(Request $request, int $index)
     {
-        if (Auth::user()->role !== 'admin') {
+        if ((Auth::user()->role ?? 'user') !== 'admin') {
             abort(403);
         }
 
@@ -139,6 +140,23 @@ class DashboardController extends Controller
         ]);
 
         $reservasi = Reservasi::findOrFail($index);
+
+        // Periksa jadwal yang bertabrakan
+        if ($request->status === 'Disetujui') {
+
+            $bentrok = Reservasi::where('id', '!=', $reservasi->id)
+                ->where('lab', $reservasi->lab)
+                ->where('tanggal', $reservasi->tanggal)
+                ->where('status', 'Disetujui')
+                ->where('jam_mulai', '<', $reservasi->jam_selesai)
+                ->where('jam_selesai', '>', $reservasi->jam_mulai)
+                ->exists();
+
+            if ($bentrok) {
+                return redirect()->route('dashboard')
+                    ->with('error', 'Jadwal sudah digunakan oleh reservasi lain.');
+            }
+        }
 
         $reservasi->update([
             'status' => $request->status,

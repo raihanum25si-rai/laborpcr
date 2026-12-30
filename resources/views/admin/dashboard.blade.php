@@ -4,11 +4,32 @@
 
 @section('content')
 
+    {{-- Pesan Sukses --}}
     @if (session('success'))
         <div class="alert alert-success alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
             <i class="bi bi-check-circle-fill me-2"></i>
             {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    {{-- Pesan error --}}
+    @if (session('error'))
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    {{-- Pesan validasi --}}
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
     @endif
 
@@ -144,12 +165,14 @@
                             </form>
                         @else
                             <button type="button" onclick="pilihLab('{{ $lab['nama'] }}')"
-                                class="btn {{ $lab['status'] === 'Tersedia' ? 'btn-primary' : 'btn-outline-secondary' }} w-100 rounded-3 btn-sm py-2"
-                                data-bs-toggle="modal" data-bs-target="#modalReservasi">
+                                class="btn btn-primary w-100 rounded-3 btn-sm py-2" data-bs-toggle="modal"
+                                data-bs-target="#modalReservasi">
+
                                 <i class="bi bi-calendar-check me-1"></i>
                                 Reservasi Lab Ini
                             </button>
                         @endif
+
 
                     </div>
                 </div>
