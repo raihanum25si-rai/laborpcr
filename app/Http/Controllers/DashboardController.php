@@ -1,6 +1,8 @@
 <?php
+
 namespace App\Http\Controllers;
 
+use App\Models\Laboratorium;
 use App\Models\Reservasi;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -9,42 +11,14 @@ use Illuminate\Support\Facades\Hash;
 
 class DashboardController extends Controller
 {
-    private function getDefaultLabs(): array
-    {
-        return [
-            [
-                'nama'      => 'Lab Komputer',
-                'kode'      => 'LAB-301',
-                'kapasitas' => '40 PC',
-                'status'    => 'Tersedia',
-                'fasilitas' => 'Core i7, RAM 16GB, Proyektor',
-            ],
-            [
-                'nama'      => 'Lab Jaringan',
-                'kode'      => 'LAB-302',
-                'kapasitas' => '32 PC',
-                'status'    => 'Digunakan',
-                'fasilitas' => 'Cisco Router, Mikrotik, Rack Server',
-            ],
-            [
-                'nama'      => 'Lab Multimedia',
-                'kode'      => 'LAB-305',
-                'kapasitas' => '30 PC',
-                'status'    => 'Tersedia',
-                'fasilitas' => 'iMac, Adobe Creative Cloud, Studio Audio',
-            ],
-        ];
-    }
-
+    // Menampilkan dashboard
     public function index(Request $request)
     {
         $user = Auth::user();
         $role = $user->role ?? 'user';
 
-        $laboratorium = session(
-            'laboratorium',
-            $this->getDefaultLabs()
-        );
+        // Mengambil data laboratorium dari database
+        $laboratorium = Laboratorium::orderBy('id')->get();
 
         // Mengambil data reservasi
         $query = Reservasi::with('user')->latest();
@@ -72,10 +46,10 @@ class DashboardController extends Controller
             $query->where('status', $request->status);
         }
 
-        // Menghitung seluruh data
+        // Menghitung seluruh data reservasi
         $totalReservasi = (clone $query)->count();
 
-        // Menampilkan 10 data setiap halaman
+        // Pagination: 10 data setiap halaman
         $reservasi = $query->paginate(10)->withQueryString();
 
         return view('admin.dashboard', compact(
@@ -98,6 +72,7 @@ class DashboardController extends Controller
             'keperluan'   => 'required|string|max:255',
         ]);
 
+        // Mengecek jadwal yang bentrok
         $bentrok = Reservasi::where('lab', $request->lab_nama)
             ->where('tanggal', $request->tanggal)
             ->where('status', 'Disetujui')
@@ -128,7 +103,6 @@ class DashboardController extends Controller
     }
 
     // Admin: Menyetujui atau menolak reservasi
-
     public function updateStatusReservasi(Request $request, int $index)
     {
         if ((Auth::user()->role ?? 'user') !== 'admin') {
@@ -143,7 +117,6 @@ class DashboardController extends Controller
 
         // Periksa jadwal yang bertabrakan
         if ($request->status === 'Disetujui') {
-
             $bentrok = Reservasi::where('id', '!=', $reservasi->id)
                 ->where('lab', $reservasi->lab)
                 ->where('tanggal', $reservasi->tanggal)
@@ -167,25 +140,21 @@ class DashboardController extends Controller
     }
 
     // Admin: Mengubah status laboratorium
-    public function toggleLabStatus(int $index)
+    public function toggleLabStatus(int $id)
     {
         if ((Auth::user()->role ?? 'user') !== 'admin') {
             abort(403);
         }
 
-        $laboratorium = session(
-            'laboratorium',
-            $this->getDefaultLabs()
-        );
+        $laboratorium = Laboratorium::findOrFail($id);
 
-        if (isset($laboratorium[$index])) {
-            $laboratorium[$index]['status'] =
-            $laboratorium[$index]['status'] === 'Tersedia'
-                ? 'Digunakan'
-                : 'Tersedia';
+        $statusBaru = $laboratorium->status === 'Tersedia'
+            ? 'Digunakan'
+            : 'Tersedia';
 
-            session(['laboratorium' => $laboratorium]);
-        }
+        $laboratorium->update([
+            'status' => $statusBaru,
+        ]);
 
         return redirect()->route('dashboard')
             ->with('success', 'Status laboratorium berhasil diubah.');

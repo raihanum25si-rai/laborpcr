@@ -127,36 +127,36 @@
                 <div class="card lab-card h-100">
 
                     <div class="position-relative">
-                        <img src="{{ $lab['gambar'] ?? asset('images/laboratorium.svg') }}"
-                            alt="{{ $lab['nama'] ?? 'Laboratorium' }}">
+                        <img src="{{ $lab->gambar ?? asset('images/laboratorium.svg') }}"
+                            alt="{{ $lab->nama ?? 'Laboratorium' }}">
 
                         <span
                             class="badge position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill
-                            {{ $lab['status'] === 'Tersedia' ? 'bg-success' : 'bg-secondary' }}">
-                            {{ $lab['status'] }}
+                            {{ $lab->status === 'Tersedia' ? 'bg-success' : 'bg-secondary' }}">
+                            {{ $lab->status }}
                         </span>
                     </div>
 
                     <div class="card-body d-flex flex-column justify-content-between">
                         <div>
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <h5 class="fw-bold mb-0">{{ $lab['nama'] }}</h5>
-                                <small class="text-primary fw-semibold">{{ $lab['kode'] }}</small>
+                                <h5 class="fw-bold mb-0">{{ $lab->nama }}</h5>
+                                <small class="text-primary fw-semibold">{{ $lab->kode }}</small>
                             </div>
 
                             <p class="text-muted small mb-1">
                                 <i class="bi bi-people me-1"></i>
-                                Kapasitas: {{ $lab['kapasitas'] }}
+                                Kapasitas: {{ $lab->kapasitas }}
                             </p>
 
                             <p class="text-muted small mb-3">
                                 <i class="bi bi-tools me-1"></i>
-                                {{ $lab['fasilitas'] }}
+                                {{ $lab->fasilitas }}
                             </p>
                         </div>
 
                         @if ($role === 'admin')
-                            <form action="{{ route('admin.lab.toggle', $idx) }}" method="POST">
+                            <form action="{{ route('admin.lab.toggle', $lab->id) }}" method="POST">
                                 @csrf
                                 <button type="submit" class="btn btn-outline-primary w-100 rounded-3 btn-sm py-2">
                                     <i class="bi bi-arrow-repeat me-1"></i>
@@ -164,7 +164,7 @@
                                 </button>
                             </form>
                         @else
-                            <button type="button" onclick="pilihLab('{{ $lab['nama'] }}')"
+                            <button type="button" onclick="pilihLab('{{ $lab->nama }}')"
                                 class="btn btn-primary w-100 rounded-3 btn-sm py-2" data-bs-toggle="modal"
                                 data-bs-target="#modalReservasi">
 
